@@ -1,8 +1,9 @@
 package com.ivanfranchin.newsproducer.news;
 
-import com.ivanfranchin.newsproducer.news.model.News;
 import com.ivanfranchin.newsproducer.news.dto.CreateNewsRequest;
+import com.ivanfranchin.newsproducer.news.model.News;
 import jakarta.validation.Valid;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -15,47 +16,45 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
-
 @Slf4j
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/api/news")
 public class NewsController {
 
-    private final NewsService newsService;
-    private final RandomNewsGenerator randomNewsGenerator;
+  private final NewsService newsService;
+  private final RandomNewsGenerator randomNewsGenerator;
 
-    @ResponseStatus(HttpStatus.CREATED)
-    @PostMapping
-    public News createNews(@Valid @RequestBody CreateNewsRequest request) {
-        log.info("Create news {}", request);
-        return newsService.saveNews(new News(request.title()));
-    }
+  @ResponseStatus(HttpStatus.CREATED)
+  @PostMapping
+  public News createNews(@Valid @RequestBody CreateNewsRequest request) {
+    log.info("Create news {}", request);
+    return newsService.saveNews(new News(request.title()));
+  }
 
-    @ResponseStatus(HttpStatus.CREATED)
-    @PostMapping("/randomly")
-    public News createNewsRandomly() {
-        log.info("Create news randomly");
-        return newsService.saveNews(randomNewsGenerator.getRandomly());
-    }
+  @ResponseStatus(HttpStatus.CREATED)
+  @PostMapping("/randomly")
+  public News createNewsRandomly() {
+    log.info("Create news randomly");
+    return newsService.saveNews(randomNewsGenerator.getRandomly());
+  }
 
-    @GetMapping("/{id}")
-    public News getNews(@PathVariable String id) {
-        log.info("Get news with id {}", id);
-        return newsService.validateAndGetNews(id);
-    }
+  @GetMapping("/{id}")
+  public News getNews(@PathVariable String id) {
+    log.info("Get news with id {}", id);
+    return newsService.validateAndGetNews(id);
+  }
 
-    @GetMapping
-    public List<News> getNews() {
-        return newsService.getNews();
-    }
+  @GetMapping
+  public List<News> getNews() {
+    return newsService.getNews();
+  }
 
-    @DeleteMapping("/{id}")
-    public News deleteNews(@PathVariable String id) {
-        log.info("Delete news with id {}", id);
-        News news = newsService.validateAndGetNews(id);
-        newsService.deleteNews(id);
-        return news;
-    }
+  @DeleteMapping("/{id}")
+  public News deleteNews(@PathVariable String id) {
+    log.info("Delete news with id {}", id);
+    News news = newsService.validateAndGetNews(id);
+    newsService.deleteNews(id);
+    return news;
+  }
 }

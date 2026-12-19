@@ -9,10 +9,10 @@ import org.springframework.stereotype.Component;
 @Component
 public class NewsEventPublisher {
 
-    private final SnsTemplate snsTemplate;
-    private final AwsProperties awsProperties;
+  private final SnsTemplate snsTemplate;
+  private final AwsProperties awsProperties;
 
-    public void publish(NewsEvent newsEvent) {
-        snsTemplate.convertAndSend(awsProperties.getSns().getDestination(), newsEvent);
-    }
+  public void publish(NewsEvent newsEvent) {
+    snsTemplate.convertAndSend(awsProperties.getSns().getDestination(), newsEvent);
+  }
 }

@@ -11,11 +11,11 @@ import org.springframework.stereotype.Component;
 @Component
 public class NewsEventListener {
 
-    private final SimpMessagingTemplate simpMessagingTemplate;
+  private final SimpMessagingTemplate simpMessagingTemplate;
 
-    @SqsListener("${aws.sqs.destination}")
-    public void sqsListener(NewsEvent newsEvent) {
-        log.info("Received newsEvent: {}", newsEvent);
-        simpMessagingTemplate.convertAndSend("/topic/news", newsEvent);
-    }
+  @SqsListener("${aws.sqs.destination}")
+  public void sqsListener(NewsEvent newsEvent) {
+    log.info("Received newsEvent: {}", newsEvent);
+    simpMessagingTemplate.convertAndSend("/topic/news", newsEvent);
+  }
 }

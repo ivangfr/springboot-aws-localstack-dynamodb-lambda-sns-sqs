@@ -6,7 +6,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class NewsProducerApplication {
 
-    public static void main(String[] args) {
-        SpringApplication.run(NewsProducerApplication.class, args);
-    }
+  public static void main(String[] args) {
+    SpringApplication.run(NewsProducerApplication.class, args);
+  }
 }

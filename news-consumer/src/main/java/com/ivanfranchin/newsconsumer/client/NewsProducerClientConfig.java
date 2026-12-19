@@ -6,9 +6,7 @@ import org.springframework.web.service.registry.ImportHttpServices;
 
 @Configuration
 @ImportHttpServices(
-        group = "news-producer",
-        types = NewsProducerClient.class,
-        clientType = HttpServiceGroup.ClientType.REST_CLIENT
-)
-public class NewsProducerClientConfig {
-}
+    group = "news-producer",
+    types = NewsProducerClient.class,
+    clientType = HttpServiceGroup.ClientType.REST_CLIENT)
+public class NewsProducerClientConfig {}

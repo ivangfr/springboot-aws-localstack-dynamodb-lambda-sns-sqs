@@ -1,58 +1,68 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
+  <head>
+    <meta charset="UTF-8" />
     <title>News-Consumer</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/semantic-ui/2.5.0/semantic.min.css">
-</head>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/semantic-ui/2.5.0/semantic.min.css"
+    />
+  </head>
 
-<body>
-
-<main>
-    <header>
+  <body>
+    <main>
+      <header>
         <nav>
-            <div class="ui stackable large menu">
-                <a th:href="@{/}" class="header item">News-Consumer</a>
-                <div class="right menu">
-                    <a class="connWebSocket ui item"><i class="circle green icon"></i>WebSocket</a>
-                </div>
+          <div class="ui stackable large menu">
+            <a th:href="@{/}" class="header item">News-Consumer</a>
+            <div class="right menu">
+              <a class="connWebSocket ui item"
+                ><i class="circle green icon"></i>WebSocket</a
+              >
             </div>
+          </div>
         </nav>
-    </header>
+      </header>
 
-    <div class="ui container">
-        <div th:if="${error}" class="ui negative message" th:text="${error}"></div>
-        <div class="ui teal segment" style="margin-top:10px">
-            <div id="newsList" class="ui unstackable divided items">
-                <div class="item" th:id="${news.id}" th:each="news : ${newsList}">
-                    <div class="content">
-                        <div class="meta">
-                            <span th:text="${#temporals.format(news.publishedAt, 'dd-MMM-yyyy HH:mm:ss')}">Datetime</span>
-                        </div>
-                        <div class="ui divider"></div>
-                        <div class="ui big header" th:text="${news.title}">Title</div>
-                    </div>
+      <div class="ui container">
+        <div
+          th:if="${error}"
+          class="ui negative message"
+          th:text="${error}"
+        ></div>
+        <div class="ui teal segment" style="margin-top: 10px">
+          <div id="newsList" class="ui unstackable divided items">
+            <div class="item" th:id="${news.id}" th:each="news : ${newsList}">
+              <div class="content">
+                <div class="meta">
+                  <span
+                    th:text="${#temporals.format(news.publishedAt, 'dd-MMM-yyyy HH:mm:ss')}"
+                    >Datetime</span
+                  >
                 </div>
+                <div class="ui divider"></div>
+                <div class="ui big header" th:text="${news.title}">Title</div>
+              </div>
             </div>
+          </div>
         </div>
-    </div>
+      </div>
 
-    <!-- Alert Modal -->
-    <div class="ui tiny modal alert">
+      <!-- Alert Modal -->
+      <div class="ui tiny modal alert">
         <div class="header"></div>
         <div class="content"></div>
         <div class="actions">
-            <div class="ui positive button">Ok</div>
+          <div class="ui positive button">Ok</div>
         </div>
-    </div>
-</main>
+      </div>
+    </main>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.6.1/sockjs.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.30.1/moment.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/semantic-ui/2.5.0/semantic.min.js"></script>
-<script src="/app.js"></script>
-
-</body>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.6.1/sockjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.30.1/moment.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/semantic-ui/2.5.0/semantic.min.js"></script>
+    <script src="/app.js"></script>
+  </body>
 </html>
