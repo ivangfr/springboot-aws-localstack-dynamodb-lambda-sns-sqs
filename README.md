@@ -135,7 +135,7 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
     ```bash
     podman run --rm --name news-consumer -p 9081:9081 \
       -e AWS_REGION=eu-west-1 -e AWS_ACCESS_KEY_ID=key -e AWS_SECRET_ACCESS_KEY=secret \
-      -e NEWS_PRODUCER_URL=http://news-producer:9080 \
+      -e SPRING_HTTP_SERVICECLIENT_NEWS_PRODUCER_BASE_URL=http://news-producer:9080 \
       --network=springboot-aws-localstack-dynamodb-lambda-sns-sqs_default \
       ivanfranchin/news-consumer:1.0.0
     ```
