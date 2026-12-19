@@ -2,7 +2,7 @@
 
 In this project, we will use [`LocalStack`](https://localstack.cloud/) to locally simulate some services provided by [`AWS Cloud`](https://aws.amazon.com/) such as: [`DynamoDB`](https://aws.amazon.com/dynamodb/), [`Lambda`](https://aws.amazon.com/lambda/), [`SNS`](https://aws.amazon.com/sns/) and [`SQS`](https://aws.amazon.com/sqs/). Additionally, to simplify the use of AWS managed services, we will use [`Spring Cloud AWS`](https://spring.io/projects/spring-cloud-aws).
 
-> **Note**: Also, take a look at the [`springboot-aws-localstack-opensearch-s3-secretsmanager`](https://github.com/ivangfr/springboot-aws-localstack-opensearch-s3-secretsmanager) repository. There, we have implemented two Spring Boot applications for indexing and searching movies. We also used LocalStack to simulate AWS Cloud services locally, such as [`OpenSearch`](https://aws.amazon.com/opensearch-service/), [`S3`](https://aws.amazon.com/s3/), and [`Secrets Manager`](https://aws.amazon.com/secrets-manager/).
+> **Note**: Also, take a look at the [`springboot-aws-localstack-opensearch-s3-secretsmanager`](https://github.com/ivangfr/springboot-aws-localstack-opensearch-s3-secretsmanager) repository. There, we have implemented two Spring Boot applications for indexing and searching movies. We have also used LocalStack to simulate AWS Cloud services locally, such as [`OpenSearch`](https://aws.amazon.com/opensearch-service/), [`S3`](https://aws.amazon.com/s3/), and [`Secrets Manager`](https://aws.amazon.com/secrets-manager/).
 
 ## Proof-of-Concepts & Articles
 
@@ -25,7 +25,7 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
 
 - ### news-producer
 
-  [`Spring Boot`](https://docs.spring.io/spring-boot/index.html) Java Web application that exposes a REST API to manage news. It uses DynamoDB as database.
+  [`Spring Boot`](https://docs.spring.io/spring-boot/index.html) Java Web application that exposes a REST API to manage news. It uses DynamoDB as a database.
 
   It has the following endpoints:
   ```text
@@ -38,60 +38,60 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
 
 - ### dynamodb-lambda-function
 
-  [`Spring Cloud Function`](https://spring.io/projects/spring-cloud-function) application that uses [`AWS Adapter`](https://docs.spring.io/spring-cloud-function/reference/adapters/aws-intro.html) to convert it to a form that can run in `AWS Lambda`.
+  [`Spring Cloud Function`](https://spring.io/projects/spring-cloud-function) application that uses [`AWS Adapter`](https://docs.spring.io/spring-cloud-function/reference/adapters/aws-intro.html) to convert it into a form that can run in `AWS Lambda`.
 
-  `dynamodb-lambda-function` listens to events emitted by an event-source created to monitor changes in `DynamoDB` news table. Once it receives an event, it processes it and publishes a news event to an `SNS` topic. Later, `SNS` publishes the news event to a `SQS` queue.
+  `dynamodb-lambda-function` listens to events emitted by an event-source created to monitor changes in `DynamoDB` news table. Once it receives an event, it processes it and publishes a news event to an `SNS` topic. Later, `SNS` publishes the news event to an `SQS` queue.
 
 - ### news-consumer
 
-  `Spring Boot` Java Web application that polls the news events that are queued in a `SQS` queue.
+  `Spring Boot` Java Web application that polls the news events that are queued in an `SQS` queue.
 
 ## Prerequisites
 
-- [`Java 25`](https://www.oracle.com/java/technologies/downloads/#java25) or higher;
+- [`Java 25`](https://www.oracle.com/java/technologies/downloads/#java25) or higher.
 - A containerization tool (e.g., [`Docker`](https://www.docker.com), [`Podman`](https://podman.io), etc.)
 
 ## Package dynamodb-lambda-function jar
 
-- In a terminal, make sure you inside the `springboot-aws-localstack-dynamodb-lambda-sns-sqs` root folder:
+- In a terminal, make sure you are inside the `springboot-aws-localstack-dynamodb-lambda-sns-sqs` root folder:
 
 - Run the following script:
   ```bash
   ./package-dynamodb-lambda-function-jar.sh
   ```
-  When `Maven` packaging finishes, the jar file generated in `dynamodb-lambda-function/target` folder is copied to `dynamodb-lambda-function/shared` folder.
+  When `Maven` packaging finishes, the jar file generated in the `dynamodb-lambda-function/target` folder is copied to the `dynamodb-lambda-function/shared` folder.
 
 ## Start and Initialize LocalStack
 
-- In a terminal, make sure you are in inside the `springboot-aws-localstack-dynamodb-lambda-sns-sqs` root folder:
+- In a terminal, make sure you are inside the `springboot-aws-localstack-dynamodb-lambda-sns-sqs` root folder:
 
 - Start `LocalStack` Docker container:
   ```bash
-  DEBUG=1 docker compose up -d
+  DEBUG=1 podman compose up -d
   ```
 
-- \[Optional\] Debug logs are enabled so that we have more insights about what is happening. To monitor `localstack` Docker container logs, run the command below:
+- \[Optional\] Debug logs are enabled so that we gain more insight into what is happening. To monitor `localstack` Docker container logs, run the command below:
   ```bash
-  docker logs localstack
+  podman logs localstack
   ```
 
 - Initialize `LocalStack` by running the following script:
   ```bash
   ./init-localstack.sh
   ```
-  The script will create:
+  The script will:
   - create `news-topic` in `SNS`;
   - create `news-consumer-queue` in `SQS`;
   - subscribe `news-consumer-queue` to `news-topic`;
-  - create `news` table in `DynamoDB`;
-  - create `ProcessDynamoDBEvent` Lambda function;
-  - create an `event-source-mapping` to connect `DynamoDB` to `ProcessDynamoDBEvent` Lambda function.
+  - create the `news` table in `DynamoDB`;
+  - create the `ProcessDynamoDBEvent` Lambda function;
+  - create an `event-source-mapping` to connect `DynamoDB` to the `ProcessDynamoDBEvent` Lambda function.
 
 ## Running applications with Maven
 
 - **news-producer**
 
-  In a terminal and, inside the `springboot-aws-localstack-dynamodb-lambda-sns-sqs` root folder, run the following command:
+  In a terminal, inside the `springboot-aws-localstack-dynamodb-lambda-sns-sqs` root folder, run the following command:
   ```bash
   export AWS_REGION=eu-west-1 && export AWS_ACCESS_KEY_ID=key && export AWS_SECRET_ACCESS_KEY=secret && \
     ./mvnw clean spring-boot:run --projects news-producer
@@ -99,17 +99,17 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
 
 - **news-consumer**
 
-  In another terminal and, inside the `springboot-aws-localstack-dynamodb-lambda-sns-sqs` root folder, run the command below:
+  In another terminal, inside the `springboot-aws-localstack-dynamodb-lambda-sns-sqs` root folder, run the command below:
   ```bash
   export AWS_REGION=eu-west-1 && export AWS_ACCESS_KEY_ID=key && export AWS_SECRET_ACCESS_KEY=secret && \
     ./mvnw clean spring-boot:run --projects news-consumer
   ```
 
-## Running applications as Docker container
+## Running applications as Docker containers
 
 - ### Build Docker images
 
-  In a terminal and, inside the `springboot-aws-localstack-dynamodb-lambda-sns-sqs` root folder, run the following script:
+  In a terminal, inside the `springboot-aws-localstack-dynamodb-lambda-sns-sqs` root folder, run the following script:
   ```bash
   ./build-docker-images.sh
   ```
@@ -120,7 +120,7 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
 
     In a terminal, run the following command:
     ```bash
-    docker run --rm --name news-producer -p 9080:9080 \
+    podman run --rm --name news-producer -p 9080:9080 \
       -e AWS_REGION=eu-west-1 -e AWS_ACCESS_KEY_ID=key -e AWS_SECRET_ACCESS_KEY=secret \
       --network=springboot-aws-localstack-dynamodb-lambda-sns-sqs_default \
       ivanfranchin/news-producer:1.0.0
@@ -130,7 +130,7 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
 
     In a new terminal, run the command below:
     ```bash
-    docker run --rm --name news-consumer -p 9081:9081 \
+    podman run --rm --name news-consumer -p 9081:9081 \
       -e AWS_REGION=eu-west-1 -e AWS_ACCESS_KEY_ID=key -e AWS_SECRET_ACCESS_KEY=secret \
       -e NEWS_PRODUCER_URL=http://news-producer:9080 \
       --network=springboot-aws-localstack-dynamodb-lambda-sns-sqs_default \
@@ -152,7 +152,7 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
     ```bash
     curl -i -X POST http://localhost:9080/api/news \
       -H 'Content-Type: application/json' \
-      -d '{"title": "Palmeiras is three-time champion of the Copa Libertadores da América"}'
+      -d '{"title": "Palmeiras is a four-time champion of the Copa Libertadores da América."}'
     ```
 
     or to create news randomly:
@@ -173,21 +173,21 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
 
 ## Demo
 
-In the `GIF` below, we use `news-producer` Swagger UI to create one random news. Then, we delete the news created previously. Finally, we create more two more news randomly.
+In the `GIF` below, we use `news-producer` Swagger UI to create one random news item. Then, we delete the news item created previously. Finally, we create two more news items randomly.
 
 ![demo](documentation/demo.gif)
 
 ## Shutdown
 
 - To stop the applications, go to the terminal where they are running and press `Ctrl+C`;
-- To stop and remove Docker Compose containers, network, and volumes, go to a terminal and, inside the `springboot-aws-localstack-dynamodb-lambda-sns-sqs` root folder, run the following command:
+- To stop and remove Compose containers, network, and volumes, go to a terminal, inside the `springboot-aws-localstack-dynamodb-lambda-sns-sqs` root folder, run the following command:
   ```bash
-  docker compose down -v
+  podman compose down -v
   ```
 
 ## Cleanup
 
-To remove the Docker images created by this project, go to a terminal and, inside the `springboot-aws-localstack-dynamodb-lambda-sns-sqs` root folder, run the script below:
+To remove the Docker images created by this project, go to a terminal, inside the `springboot-aws-localstack-dynamodb-lambda-sns-sqs` root folder, run the script below:
 ```bash
 ./remove-docker-images.sh
 ```
