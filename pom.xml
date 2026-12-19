@@ -5,7 +5,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.0.1</version>
+        <version>4.2.1</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>com.ivanfranchin</groupId>
@@ -29,8 +29,8 @@
     </scm>
     <properties>
         <java.version>25</java.version>
-        <amazon-awssdk.version>2.41.9</amazon-awssdk.version>
-        <spring-cloud-aws.version>4.0.0-M1</spring-cloud-aws.version>
+        <amazon-awssdk.version>2.61.1</amazon-awssdk.version>
+        <spring-cloud-aws.version>4.3.0-M1</spring-cloud-aws.version>
     </properties>
     <dependencyManagement>
         <dependencies>
