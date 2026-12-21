@@ -70,12 +70,12 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
 
 - Start `LocalStack` Docker container:
   ```bash
-  DEBUG=1 podman compose up -d
+  DEBUG=1 docker compose up -d
   ```
 
 - \[Optional\] Debug logs are enabled so that we gain more insight into what is happening. To monitor `localstack` Docker container logs, run the command below:
   ```bash
-  podman logs localstack
+  docker logs localstack
   ```
 
 - Initialize `LocalStack` by running the following script:
@@ -123,7 +123,7 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
 
     In a terminal, run the following command:
     ```bash
-    podman run --rm --name news-producer -p 9080:9080 \
+    docker run --rm --name news-producer -p 9080:9080 \
       -e AWS_REGION=eu-west-1 -e AWS_ACCESS_KEY_ID=key -e AWS_SECRET_ACCESS_KEY=secret \
       --network=springboot-aws-localstack-dynamodb-lambda-sns-sqs_default \
       ivanfranchin/news-producer:1.0.0
@@ -133,7 +133,7 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
 
     In a new terminal, run the command below:
     ```bash
-    podman run --rm --name news-consumer -p 9081:9081 \
+    docker run --rm --name news-consumer -p 9081:9081 \
       -e AWS_REGION=eu-west-1 -e AWS_ACCESS_KEY_ID=key -e AWS_SECRET_ACCESS_KEY=secret \
       -e SPRING_HTTP_SERVICECLIENT_NEWS_PRODUCER_BASE_URL=http://news-producer:9080 \
       --network=springboot-aws-localstack-dynamodb-lambda-sns-sqs_default \
@@ -185,7 +185,7 @@ In the `GIF` below, we use `news-producer` Swagger UI to create one random news 
 - To stop the applications, go to the terminal where they are running and press `Ctrl+C`;
 - To stop and remove Compose containers, network, and volumes, go to a terminal, inside the `springboot-aws-localstack-dynamodb-lambda-sns-sqs` root folder, run the following command:
   ```bash
-  podman compose down -v
+  docker compose down -v
   ```
 
 ## Running Tests

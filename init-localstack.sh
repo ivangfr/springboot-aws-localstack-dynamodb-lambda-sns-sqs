@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-if ! [[ $(podman ps -q -f name=localstack) ]]; then
+if ! [[ $(docker ps -q -f name=localstack) ]]; then
   echo "WARNING: The localstack Docker container is not running. Please, start it first."
   exit 1
 fi
@@ -12,22 +12,22 @@ echo "======================="
 echo
 echo "Installing jq"
 echo "-------------"
-podman exec -t localstack apt-get -y install jq
+docker exec -t localstack apt-get -y install jq
 
 echo
 echo "Creating news-topic in SNS"
 echo "--------------------------"
-podman exec -t localstack aws --endpoint-url=http://localhost:4566 sns create-topic --name news-topic
+docker exec -t localstack aws --endpoint-url=http://localhost:4566 sns create-topic --name news-topic
 
 echo
 echo "Creating news-consumer-queue in SQS"
 echo "-----------------------------------"
-podman exec -t localstack aws --endpoint-url=http://localhost:4566 sqs create-queue --queue-name news-consumer-queue
+docker exec -t localstack aws --endpoint-url=http://localhost:4566 sqs create-queue --queue-name news-consumer-queue
 
 echo
 echo "Subscribing news-consumer-queue to news-topic"
 echo "---------------------------------------------"
-podman exec -t localstack aws --endpoint-url=http://localhost:4566 sns subscribe \
+docker exec -t localstack aws --endpoint-url=http://localhost:4566 sns subscribe \
   --topic-arn arn:aws:sns:eu-west-1:000000000000:news-topic \
   --protocol sqs \
   --attributes '{"RawMessageDelivery":"true"}' \
@@ -36,7 +36,7 @@ podman exec -t localstack aws --endpoint-url=http://localhost:4566 sns subscribe
 echo
 echo "Creating news table in DynamoDB"
 echo "-------------------------------"
-podman exec -t localstack aws --endpoint-url=http://localhost:4566 dynamodb create-table \
+docker exec -t localstack aws --endpoint-url=http://localhost:4566 dynamodb create-table \
   --table-name news \
   --attribute-definitions AttributeName=id,AttributeType=S \
   --key-schema AttributeName=id,KeyType=HASH \
@@ -46,13 +46,13 @@ podman exec -t localstack aws --endpoint-url=http://localhost:4566 dynamodb crea
 echo
 echo "Getting news table DynamoDB Stream ARN"
 echo "--------------------------------------"
-NEWS_TABLE_DYNAMODB_STREAM_ARN=$(podman exec -t localstack aws --endpoint-url=http://localhost:4566 dynamodb describe-table --table-name news | jq -r '.Table.LatestStreamArn')
+NEWS_TABLE_DYNAMODB_STREAM_ARN=$(docker exec -t localstack aws --endpoint-url=http://localhost:4566 dynamodb describe-table --table-name news | jq -r '.Table.LatestStreamArn')
 echo "NEWS_TABLE_DYNAMODB_STREAM_ARN=${NEWS_TABLE_DYNAMODB_STREAM_ARN}"
 
 echo
 echo "Creating Lambda Function called ProcessDynamoDBEvent"
 echo "----------------------------------------------------"
-podman exec -t localstack aws --endpoint-url=http://localhost:4566 lambda create-function \
+docker exec -t localstack aws --endpoint-url=http://localhost:4566 lambda create-function \
   --function-name ProcessDynamoDBEvent \
   --runtime java25 \
   --memory-size 512 \
@@ -65,7 +65,7 @@ podman exec -t localstack aws --endpoint-url=http://localhost:4566 lambda create
 echo
 echo "Creating a mapping between news table DynamoDB event source and ProcessDynamoDBEvent lambda function"
 echo "----------------------------------------------------------------------------------------------------"
-podman exec -t localstack aws --endpoint-url=http://localhost:4566 lambda create-event-source-mapping \
+docker exec -t localstack aws --endpoint-url=http://localhost:4566 lambda create-event-source-mapping \
   --function-name ProcessDynamoDBEvent \
   --event-source $NEWS_TABLE_DYNAMODB_STREAM_ARN \
   --starting-position LATEST
