@@ -188,6 +188,30 @@ In the `GIF` below, we use `news-producer` Swagger UI to create one random news 
   podman compose down -v
   ```
 
+## Running Tests
+
+In a terminal, make sure you are inside the `springboot-aws-localstack-dynamodb-lambda-sns-sqs` root folder:
+
+- **news-producer**
+  ```bash
+  ./mvnw clean test --projects news-producer
+  ```
+
+- **news-consumer**
+  ```bash
+  ./mvnw clean test --projects news-consumer
+  ```
+
+- **dynamodb-lambda-function**
+  ```bash
+  ./mvnw clean test --projects dynamodb-lambda-function
+  ```
+
+- Alternatively, to run all tests at once:
+  ```bash
+  ./mvnw clean test
+  ```
+
 ## Cleanup
 
 To remove the Docker images created by this project, go to a terminal, inside the `springboot-aws-localstack-dynamodb-lambda-sns-sqs` root folder, run the script below:
