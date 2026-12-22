@@ -140,7 +140,7 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
       ivanfranchin/news-consumer:1.0.0
     ```
 
-## Application URL
+## Application URLs
 
 | Application     | Type    | URL                                   |
 |-----------------|---------|---------------------------------------|

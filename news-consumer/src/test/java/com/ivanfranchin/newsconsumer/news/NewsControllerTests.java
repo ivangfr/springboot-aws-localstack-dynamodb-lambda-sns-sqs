@@ -17,7 +17,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.client.RestClientException;
 
 @WebMvcTest(NewsController.class)
-class NewsControllerTest {
+class NewsControllerTests {
 
   @MockitoBean private NewsProducerClient newsProducerClient;
 

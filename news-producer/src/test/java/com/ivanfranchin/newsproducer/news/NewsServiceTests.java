@@ -24,7 +24,7 @@ import software.amazon.awssdk.enhanced.dynamodb.model.PageIterable;
 
 @ExtendWith(SpringExtension.class)
 @Import(NewsService.class)
-class NewsServiceTest {
+class NewsServiceTests {
 
   @MockitoBean private DynamoDbTemplate dynamoDbTemplate;
 

@@ -13,7 +13,7 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 @ExtendWith(SpringExtension.class)
 @Import(NewsEventListener.class)
-class NewsEventListenerTest {
+class NewsEventListenerTests {
 
   @MockitoBean private SimpMessagingTemplate simpMessagingTemplate;
 

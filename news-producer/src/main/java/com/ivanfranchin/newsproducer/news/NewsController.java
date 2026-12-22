@@ -1,6 +1,7 @@
 package com.ivanfranchin.newsproducer.news;
 
 import com.ivanfranchin.newsproducer.news.dto.CreateNewsRequest;
+import com.ivanfranchin.newsproducer.news.dto.NewsResponse;
 import com.ivanfranchin.newsproducer.news.model.News;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -27,34 +28,34 @@ public class NewsController {
 
   @ResponseStatus(HttpStatus.CREATED)
   @PostMapping
-  public News createNews(@Valid @RequestBody CreateNewsRequest request) {
+  public NewsResponse createNews(@Valid @RequestBody CreateNewsRequest request) {
     log.info("Create news {}", request);
-    return newsService.saveNews(new News(request.title()));
+    return NewsResponse.from(newsService.saveNews(request.toDomain()));
   }
 
   @ResponseStatus(HttpStatus.CREATED)
   @PostMapping("/randomly")
-  public News createNewsRandomly() {
+  public NewsResponse createNewsRandomly() {
     log.info("Create news randomly");
-    return newsService.saveNews(randomNewsGenerator.getRandomly());
+    return NewsResponse.from(newsService.saveNews(randomNewsGenerator.getRandomly()));
   }
 
   @GetMapping("/{id}")
-  public News getNews(@PathVariable String id) {
+  public NewsResponse getNews(@PathVariable String id) {
     log.info("Get news with id {}", id);
-    return newsService.validateAndGetNews(id);
+    return NewsResponse.from(newsService.validateAndGetNews(id));
   }
 
   @GetMapping
-  public List<News> getNews() {
-    return newsService.getNews();
+  public List<NewsResponse> getNews() {
+    return newsService.getNews().stream().map(NewsResponse::from).toList();
   }
 
+  @ResponseStatus(HttpStatus.NO_CONTENT)
   @DeleteMapping("/{id}")
-  public News deleteNews(@PathVariable String id) {
+  public void deleteNews(@PathVariable String id) {
     log.info("Delete news with id {}", id);
     News news = newsService.validateAndGetNews(id);
-    newsService.deleteNews(id);
-    return news;
+    newsService.deleteNews(news.getId());
   }
 }

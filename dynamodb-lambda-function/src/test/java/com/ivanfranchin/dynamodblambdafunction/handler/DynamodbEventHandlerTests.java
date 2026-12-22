@@ -19,7 +19,7 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 @ExtendWith(SpringExtension.class)
 @Import(DynamodbEventHandler.class)
-class DynamodbEventHandlerTest {
+class DynamodbEventTests {
 
   @MockitoBean private NewsEventPublisher newsEventPublisher;
 

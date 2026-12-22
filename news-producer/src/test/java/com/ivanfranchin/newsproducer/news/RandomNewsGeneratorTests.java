@@ -11,7 +11,7 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 @ExtendWith(SpringExtension.class)
 @Import(RandomNewsGenerator.class)
-class RandomNewsGeneratorTest {
+class RandomNewsGeneratorTests {
 
   @Autowired private RandomNewsGenerator randomNewsGenerator;
 

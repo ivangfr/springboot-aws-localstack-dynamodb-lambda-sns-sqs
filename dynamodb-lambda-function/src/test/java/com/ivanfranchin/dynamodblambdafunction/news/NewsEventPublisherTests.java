@@ -14,7 +14,7 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 @ExtendWith(SpringExtension.class)
 @Import(NewsEventPublisher.class)
-class NewsEventPublisherTest {
+class NewsEventPublisherTests {
 
   @MockitoBean private SnsTemplate snsTemplate;
 

@@ -20,7 +20,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest(NewsController.class)
-class NewsControllerTest {
+class NewsControllerTests {
 
   @MockitoBean private NewsService newsService;
 
@@ -99,15 +99,11 @@ class NewsControllerTest {
   }
 
   @Test
-  void deleteNewsShouldReturnDeletedNews() throws Exception {
+  void deleteNewsShouldReturn204() throws Exception {
     News news = new News("Championship final");
     when(newsService.validateAndGetNews(news.getId())).thenReturn(news);
 
-    mockMvc
-        .perform(delete("/api/news/{id}", news.getId()))
-        .andExpect(status().isOk())
-        .andExpect(jsonPath("$.id").value(news.getId()))
-        .andExpect(jsonPath("$.title").value(news.getTitle()));
+    mockMvc.perform(delete("/api/news/{id}", news.getId())).andExpect(status().isNoContent());
 
     verify(newsService).deleteNews(news.getId());
   }
