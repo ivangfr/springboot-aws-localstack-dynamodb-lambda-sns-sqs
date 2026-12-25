@@ -3,66 +3,159 @@
   <head>
     <meta charset="UTF-8" />
     <title>News-Consumer</title>
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/semantic-ui/2.5.0/semantic.min.css"
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      body {
+        background-color: #030712;
+      }
+
+      /* Scrollbar styling */
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #111827;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #374151;
+        border-radius: 3px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #4b5563;
+      }
+
+      /* Fade-in for newly inserted news items */
+      .news-insert {
+        animation: fadeIn 0.3s ease-in-out;
+      }
+      @keyframes fadeIn {
+        0% {
+          opacity: 0;
+          transform: translateY(-4px);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Flash before removal */
+      .news-flash {
+        animation: flash 0.6s ease-in-out;
+      }
+      @keyframes flash {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.2;
+        }
+      }
+    </style>
   </head>
 
-  <body>
+  <body class="min-h-screen text-gray-200">
     <main>
-      <header>
-        <nav>
-          <div class="ui stackable large menu">
-            <a th:href="@{/}" class="header item">News-Consumer</a>
-            <div class="right menu">
-              <a class="connWebSocket ui item"
-                ><i class="circle green icon"></i>WebSocket</a
-              >
-            </div>
-          </div>
-        </nav>
-      </header>
+      <!-- Navbar -->
+      <nav class="border-b border-gray-800 bg-gray-900/80 backdrop-blur">
+        <div
+          class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3"
+        >
+          <a
+            th:href="@{/}"
+            class="flex items-center gap-2 text-lg font-bold tracking-tight text-teal-400"
+          >
+            <svg
+              class="h-6 w-6"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M12 7.5h1.5m-1.5 3h1.5m-7.5 3h7.5m-7.5 3h7.5m3-9h3.375c.621 0 1.125.504 1.125 1.125V18a2.25 2.25 0 0 1-2.25 2.25M16.5 7.5V4.875c0-.621-.504-1.125-1.125-1.125H4.125C3.504 3.75 3 4.254 3 4.875V18a2.25 2.25 0 0 0 2.25 2.25h13.5M6 7.5h6v3H6v-3Z"
+              />
+            </svg>
+            News-Consumer
+          </a>
+          <button
+            type="button"
+            class="connWebSocket flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium text-gray-300 transition hover:bg-gray-800"
+          >
+            <span class="relative flex h-3 w-3">
+              <span
+                class="conn-ping absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75"
+              ></span>
+              <span
+                class="conn-dot relative inline-flex h-3 w-3 rounded-full bg-green-500"
+              ></span>
+            </span>
+            WebSocket
+          </button>
+        </div>
+      </nav>
 
-      <div class="ui container">
+      <div class="mx-auto max-w-5xl px-4 py-6">
+        <!-- Error banner -->
         <div
           th:if="${error}"
-          class="ui negative message"
+          class="mb-6 rounded-lg border border-red-700/50 bg-red-900/30 px-4 py-3 text-sm font-medium text-red-300"
           th:text="${error}"
         ></div>
-        <div class="ui teal segment" style="margin-top: 10px">
-          <div id="newsList" class="ui unstackable divided items">
-            <div class="item" th:id="${news.id}" th:each="news : ${newsList}">
-              <div class="content">
-                <div class="meta">
-                  <span
-                    th:text="${#temporals.format(news.publishedAt, 'dd-MMM-yyyy HH:mm:ss')}"
-                    >Datetime</span
-                  >
-                </div>
-                <div class="ui divider"></div>
-                <div class="ui big header" th:text="${news.title}">Title</div>
-              </div>
-            </div>
+
+        <!-- News list -->
+        <div
+          id="newsList"
+          class="divide-y divide-gray-800 overflow-hidden rounded-xl border border-gray-800 bg-gray-900 shadow-lg"
+        >
+          <div class="p-5" th:id="${news.id}" th:each="news : ${newsList}">
+            <p class="mb-1 text-xs uppercase tracking-wide text-gray-500">
+              <span
+                th:text="${#temporals.format(news.publishedAt, 'dd-MMM-yyyy HH:mm:ss')}"
+                >Datetime</span
+              >
+            </p>
+            <h2
+              class="text-lg font-semibold text-gray-100"
+              th:text="${news.title}"
+            >
+              Title
+            </h2>
           </div>
         </div>
       </div>
 
-      <!-- Alert Modal -->
-      <div class="ui tiny modal alert">
-        <div class="header"></div>
-        <div class="content"></div>
-        <div class="actions">
-          <div class="ui positive button">Ok</div>
+      <!-- Alert dialog -->
+      <dialog
+        id="alertDialog"
+        class="rounded-xl border border-gray-800 bg-gray-900 p-0 text-gray-200 shadow-2xl backdrop:bg-black/60"
+      >
+        <div class="p-6">
+          <h3
+            id="alertHeader"
+            class="mb-2 text-lg font-semibold text-red-400"
+          ></h3>
+          <p id="alertContent" class="text-sm text-gray-400"></p>
+          <div class="mt-6 flex justify-end">
+            <button
+              type="button"
+              class="rounded-lg bg-teal-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-teal-500"
+              onclick="document.getElementById('alertDialog').close()"
+            >
+              Ok
+            </button>
+          </div>
         </div>
-      </div>
+      </dialog>
     </main>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.6.1/sockjs.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.30.1/moment.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/semantic-ui/2.5.0/semantic.min.js"></script>
     <script src="/app.js"></script>
   </body>
 </html>

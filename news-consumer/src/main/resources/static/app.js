@@ -1,3 +1,13 @@
+const DATE_FORMATTER = new Intl.DateTimeFormat("en-GB", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hour12: false,
+});
+
 let stompClient = null;
 
 function connectToWebSocket() {
@@ -13,60 +23,74 @@ function connectToWebSocket() {
     {},
     function (frame) {
       console.log("Connected: " + frame);
-      $(".connWebSocket").find("i").removeClass("red").addClass("green");
+      setConnectionStatus(true);
 
       stompClient.subscribe("/topic/news", function (newsEvent) {
         const newsEventBody = JSON.parse(newsEvent.body);
         const news = newsEventBody.news;
         const action = newsEventBody.action;
 
-        const $news = $(document.getElementById(news.id));
-        if (action === "REMOVE" && $news.length !== 0) {
-          $news.transition({
-            animation: "flash",
-            onComplete: function () {
-              $news.remove();
-            },
-          });
-        } else if (action === "INSERT" && $news.length === 0) {
-          const $newsItem = $("<div>", { class: "item", id: news.id }).append(
-            $("<div>", { class: "content" })
-              .append(
-                $("<div>", { class: "meta" }).append(
-                  $("<span>").text(
-                    moment(news.publishedAt).format("DD-MMM-YYYY HH:mm:ss")
-                  )
-                )
-              )
-              .append($("<div>", { class: "ui divider" }))
-              .append($("<div>", { class: "ui big header" }).text(news.title))
-          );
-          $("#newsList").prepend($newsItem);
-          $newsItem.transition("glow");
+        const existingNews = document.getElementById(news.id);
+        if (action === "REMOVE" && existingNews) {
+          existingNews.classList.add("news-flash");
+          setTimeout(() => existingNews.remove(), 600);
+        } else if (action === "INSERT" && !existingNews) {
+          const newsItem = document.createElement("div");
+          newsItem.id = news.id;
+          newsItem.className = "news-insert p-5";
+
+          const date = document.createElement("p");
+          date.className = "mb-1 text-xs uppercase tracking-wide text-gray-500";
+          date.textContent = DATE_FORMATTER.format(new Date(news.publishedAt));
+
+          const title = document.createElement("h2");
+          title.className = "text-lg font-semibold text-gray-100";
+          title.textContent = news.title;
+
+          newsItem.appendChild(date);
+          newsItem.appendChild(title);
+
+          const newsList = document.getElementById("newsList");
+          newsList.prepend(newsItem);
         }
       });
     },
     function () {
-      showModal(
-        $(".modal.alert"),
+      showDialog(
         "WebSocket Disconnected",
         "WebSocket is disconnected. Maybe, news-consumer is down or restarting"
       );
-      $(".connWebSocket").find("i").removeClass("green").addClass("red");
+      setConnectionStatus(false);
     }
   );
 }
 
-function showModal($modal, header, description) {
-  $modal.find(".header").text(header);
-  $modal.find(".content").text(description);
-  $modal.modal("show");
+function setConnectionStatus(connected) {
+  const ping = document.querySelector(".conn-ping");
+  const dot = document.querySelector(".conn-dot");
+  if (connected) {
+    ping.style.visibility = "visible";
+    ping.classList.replace("bg-red-400", "bg-green-400");
+    dot.classList.replace("bg-red-500", "bg-green-500");
+  } else {
+    ping.style.visibility = "hidden";
+    ping.classList.replace("bg-green-400", "bg-red-400");
+    dot.classList.replace("bg-green-500", "bg-red-500");
+  }
 }
 
-$(function () {
+function showDialog(header, description) {
+  document.getElementById("alertHeader").textContent = header;
+  document.getElementById("alertContent").textContent = description;
+  document.getElementById("alertDialog").showModal();
+}
+
+document.addEventListener("DOMContentLoaded", function () {
   connectToWebSocket();
 
-  $(".connWebSocket").click(function () {
-    connectToWebSocket();
-  });
+  document
+    .querySelector(".connWebSocket")
+    .addEventListener("click", function () {
+      connectToWebSocket();
+    });
 });
